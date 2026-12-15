@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7fcfb">
+<title>Cover Letter 排序游戏</title>
+<style>
+/* ===== 变量与基础 ===== */
+:root{
+  --ink:#16302e;
+  --ink2:#41615c;
+  --muted:#8aa5a0;
+  --teal:#0f766e;
+  --teal2:#14b8a6;
+  --mint:#e7f7f3;
+  --line:#d5e9e3;
+  --amber:#b45309;
+  --amberbg:#fff8e8;
+  --amberline:#efd9ae;
+  --green:#15803d;
+  --greenbg:#eafaf0;
+  --greenline:#a5ddbb;
+  --red:#dc2626;
+  --redbg:#fdeeee;
+  --shadow:0 6px 22px rgba(16,66,60,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#eef7f5;color:var(--ink);overflow:hidden;-webkit-text-size-adjust:100%;
+}
+.app{
+  height:100vh;height:100dvh;max-width:620px;margin:0 auto;display:flex;flex-direction:column;
+  background:#f7fcfb;position:relative;box-shadow:0 0 40px rgba(16,66,60,.06);
+}
+
+/* ===== 顶栏 ===== */
+.topbar{
+  flex:0 0 auto;display:flex;align-items:center;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:#fff;border-bottom:1px solid var(--line);
+}
+.tb-title{font-size:15.5px;font-weight:800;line-height:1.2;}
+.tb-sub{font-size:11px;color:var(--muted);margin-top:2px;font-weight:600;}
+.prog{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.pnum{font-size:13px;font-weight:800;color:var(--teal);font-variant-numeric:tabular-nums;}
+.mini{border:1px solid var(--line);background:#fff;color:var(--ink2);font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:9px;cursor:pointer;}
+.mini:active{background:var(--mint);}
+
+/* ===== 滚动区 ===== */
+.scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 26px;}
+
+/* ===== 提示 ===== */
+.note{
+  display:flex;gap:8px;align-items:flex-start;background:#eafaf7;border:1px solid #cdeae3;
+  border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:11.8px;line-height:1.5;
+  color:#3d6f68;font-weight:650;
+}
+.note .ico{flex:0 0 auto;font-size:13px;line-height:1.3;}
+
+/* ===== 段落卡 ===== */
+.pcard{
+  position:relative;background:#fff;border:1px solid #e6f2ef;border-radius:14px;
+  padding:12px 14px 14px;margin-bottom:10px;box-shadow:0 3px 12px rgba(16,66,60,.05);
+}
+.pcard .badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:50%;background:var(--mint);color:var(--teal);
+  font-size:12.5px;font-weight:800;margin-bottom:7px;border:1.5px solid #c9e8e1;
+}
+.ptext{
+  font-family:Georgia,"Palatino Linotype","Book Antiqua",Palatino,"Times New Roman",serif;
+  font-size:13.6px;line-height:1.7;color:#223d3a;
+}
+.ptext em{font-style:italic;}
+.ptext .l{display:block;}
+.ptext .gap{height:8px;}
+
+/* ===== 排序区 ===== */
+.orderbox{
+  margin-top:18px;background:#fff;border:1px solid #dcefea;border-radius:16px;
+  padding:14px 14px 16px;box-shadow:var(--shadow);
+}
+.orderbox h2{font-size:14.5px;font-weight:800;letter-spacing:-.01em;}
+.orderbox .hint{font-size:11.2px;color:var(--muted);font-weight:650;margin-top:4px;line-height:1.45;}
+.dirs{display:flex;justify-content:space-between;font-size:10px;color:#9dbab4;font-weight:700;margin:12px 2px 4px;}
+.slots{display:flex;gap:5px;}
+.slot{
+  flex:1 1 0;min-width:0;height:54px;border-radius:11px;
+  border:2px dashed #b6dcd4;background:#f5fbfa;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  cursor:pointer;transition:border-color .15s,background .15s,transform .12s,box-shadow .15s;
+}
+.slot .v{font-size:19px;font-weight:800;color:var(--muted);line-height:1;font-variant-numeric:tabular-nums;}
+.slot .pos{font-size:8.5px;color:#b3ccc7;font-weight:700;line-height:1;}
+.slot.filled{border-style:solid;border-color:#e5c07a;background:var(--amberbg);}
+.slot.filled .v{color:#97580a;}
+.slot.sel{border-color:var(--teal2);box-shadow:0 0 0 4px rgba(20,184,166,.16);transform:translateY(-2px);}
+.slot.ok{border-color:var(--greenline);background:var(--greenbg);}
+.slot.ok .v{color:var(--green);}
+.slot.bad{border-color:#f0b4b4;background:var(--redbg);animation:shake .34s;}
+.slot.bad .v{color:var(--red);}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  22%{transform:translateX(-4px)}
+  48%{transform:translateX(4px)}
+  72%{transform:translateX(-2px)}
+}
+
+/* 编号池：固定 7 列，用过的变灰不跳动 */
+.poolwrap{margin-top:14px;}
+.ptitle{font-size:11px;color:var(--muted);font-weight:750;margin-bottom:7px;}
+.pool{display:flex;gap:6px;}
+.pcell{
+  flex:1 1 0;aspect-ratio:1;border-radius:12px;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  border:1.5px solid var(--amberline);background:var(--amberbg);color:#97580a;
+  font-size:17px;font-weight:800;font-family:inherit;line-height:1;cursor:pointer;
+  box-shadow:0 2px 7px rgba(16,66,60,.06);transition:transform .1s,box-shadow .15s;
+  font-variant-numeric:tabular-nums;
+}
+.pcell:active{transform:scale(.94);}
+.pcell.used{
+  border:1.5px dashed #dbe9e6;background:#f7fbfa;color:#c8dad6;
+  box-shadow:none;cursor:default;
+}
+.pool .empty{font-size:11.5px;color:var(--green);font-weight:750;padding:4px 2px;}
+
+.actions{display:flex;gap:8px;margin-top:14px;}
+.actions button{
+  flex:1 1 0;border:1px solid var(--line);background:#fff;color:var(--ink2);
+  font-family:inherit;font-size:12.5px;font-weight:750;padding:10px 8px;border-radius:11px;cursor:pointer;
+}
+.actions button:active{background:var(--mint);}
+
+/* ===== 浮动跳转按钮 ===== */
+.jump{
+  position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  z-index:60;border:none;background:var(--teal);color:#fff;font-family:inherit;
+  font-size:12.5px;font-weight:800;padding:11px 20px;border-radius:999px;
+  box-shadow:0 10px 22px rgba(15,118,110,.3);opacity:0;pointer-events:none;
+  transition:opacity .22s,transform .22s;cursor:pointer;
+}
+.jump.show{opacity:1;pointer-events:auto;transform:translate(-50%,0);}
+
+/* ===== toast ===== */
+.toast{
+  position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
+  background:#16302e;color:#fff;font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:95;
+  max-width:86vw;text-align:center;line-height:1.35;
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+.toast.warn{background:#b45309;}
+.toast.good{background:#0f766e;}
+
+/* ===== 庆祝 ===== */
+.celebrate{
+  position:fixed;inset:0;z-index:120;display:none;overflow:hidden;
+  background:radial-gradient(circle at 50% 34%,#ffffff 0%,#eefaf6 62%,#e2f4ef 100%);
+}
+.celebrate.show{display:block;}
+#confetti{position:absolute;inset:0;width:100%;height:100%;}
+.cel-inner{
+  position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:24px;
+}
+.cel-inner .emoji{font-size:46px;margin-bottom:6px;animation:pop .6s cubic-bezier(.2,1.4,.4,1);}
+.cel-inner h1{
+  font-family:Georgia,"Palatino Linotype",Palatino,serif;font-size:34px;line-height:1.1;
+  letter-spacing:-.01em;color:#0d5f58;animation:pop .7s cubic-bezier(.2,1.4,.4,1);
+}
+.cel-inner .lead{margin-top:10px;font-size:13.5px;color:#4b7a74;font-weight:700;}
+.cel-order{
+  margin-top:14px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center;
+}
+.cel-order span{
+  width:30px;height:30px;border-radius:9px;background:#fff;border:1.5px solid #cbe8e1;
+  color:var(--teal);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;
+}
+.cel-stats{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center;}
+.cel-stats span{
+  background:#fff;border:1px solid #d6ebe5;border-radius:999px;padding:7px 14px;
+  font-size:12px;font-weight:750;color:#4b7a74;box-shadow:0 3px 10px rgba(16,66,60,.06);
+}
+.cel-stats b{color:var(--teal);font-variant-numeric:tabular-nums;}
+.cel-inner button{
+  margin-top:22px;border:none;background:var(--teal);color:#fff;font-family:inherit;
+  font-size:14.5px;font-weight:800;padding:13px 30px;border-radius:999px;
+  box-shadow:0 10px 22px rgba(15,118,110,.28);cursor:pointer;
+}
+.cel-inner button:active{transform:scale(.97);}
+@keyframes pop{from{opacity:0;transform:scale(.8) translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div>
+      <div class="tb-title">Cover Letter 排序</div>
+      <div class="tb-sub">先读 7 段，再排出正确顺序</div>
+    </div>
+    <div class="prog">
+      <span class="pnum" id="pnum">0/7</span>
+      <button class="mini" id="btnReset">重置</button>
+    </div>
+  </header>
+
+  <main class="scroll" id="scroll">
+    <div class="note">
+      <span class="ico">📖</span>
+      <span>阅读下面 7 个段落，判断每一段在 cover letter 里的作用；拉到最下面，只把<b>编号</b>排成正确顺序。</span>
+    </div>
+
+    <div id="paras"></div>
+
+    <section class="orderbox" id="orderbox">
+      <h2>排出正确的顺序</h2>
+      <p class="hint">点击下方编号，依次填入格子；点已填的格子可以取回或与另一格交换。</p>
+
+      <div class="dirs"><span>信件开头 →</span><span>→ 信件结尾</span></div>
+      <div class="slots" id="slots"></div>
+
+      <div class="poolwrap">
+        <div class="ptitle">可用编号</div>
+        <div class="pool" id="pool"></div>
+      </div>
+
+      <div class="actions">
+        <button id="btnUndo">撤销一步</button>
+        <button id="btnClear">清空重排</button>
+      </div>
+    </section>
+  </main>
+
+  <button class="jump" id="btnJump">去排序 ↓</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="celebrate" id="celebrate">
+  <canvas id="confetti"></canvas>
+  <div class="cel-inner">
+    <div class="emoji">🎉</div>
+    <h1>Congratulations!</h1>
+    <p class="lead">7 个段落全部排在正确位置</p>
+    <div class="cel-order" id="celOrder"></div>
+    <div class="cel-stats">
+      <span>用时 <b id="celTime">--</b></span>
+      <span>尝试 <b id="celTry">--</b> 次</span>
+    </div>
+    <button id="btnAgain">再玩一次</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   1. 段落内容（与讲义原文一致）与正确答案
+   ========================================================= */
+const PARAS = [
+  {n:1, html:`This study makes a distinct contribution to the existing literature by identifying the specific factors that account for observed gender differences, rather than simply confirming that a gap exists. These findings have practical implications for financial fiduciaries operating under the U.S. Department of Labor's fiduciary rule, who are required to provide investment recommendations in the client's best interest and who, research shows, may systematically underestimate women's risk tolerance.`},
+
+  {n:2, html:`<span class="l">Dear Dr. Amy,</span><span class="l">We are pleased to submit our manuscript, &ldquo;Gender Differences in Financial Risk Tolerance,&rdquo; for consideration for publication in the <em>Journal of Economic Psychology</em>. This is an original research article that hasn't been published elsewhere and isn't currently under review at another journal.</span>`},
+
+  {n:3, html:`All procedures were conducted in accordance with applicable research ethics guidelines. Because this study uses publicly available, de-identified survey data from the Federal Reserve Board, no IRB review was required at our institutions. The manuscript was co-authored by Patti Fisher (Virginia Tech) and Rui Yao (University of Missouri). Both authors meet the journal's criteria for authorship and have approved this submission. Neither author has a financial conflict of interest to disclose. This research wasn't supported by external funding. We have no suggested or excluded reviewers to note at this time. We would be happy to provide supplemental tables or replication code upon request.`},
+
+  {n:4, html:`We believe this manuscript is well suited to the <em>Journal of Economic Psychology</em> for several reasons. The journal's focus on the intersection of economic behavior and psychological processes aligns closely with our investigation of how individual characteristics moderate the relationship between gender and risk tolerance. Our work builds directly on prior research published in your journal, including studies on financial risk perception and household investment behavior.`},
+
+  {n:5, html:`<span class="l">Thank you for your time and consideration. We look forward to hearing from you.</span><span class="l">Sincerely,</span><span class="l">Patti Fisher, Ph.D. (Corresponding Author)</span>`},
+
+  {n:6, html:`<span class="l">Patti Fisher, Ph.D.</span><span class="l">Associate Professor, Department of Economics</span><span class="l">Virginia Tech</span><span class="l">No.2, Good Road, Good District, Good City</span><span class="l">patti.fisher@vt.edu | (540) 231-66666</span><span class="gap"></span><span class="l">February 28, 2026</span>`},
+
+  {n:7, html:`Our study examines why women consistently report lower financial risk tolerance than men, a pattern that has significant consequences for retirement wealth accumulation and long-term portfolio allocation. Using data from the nationally representative 2013 Survey of Consumer Finances ( n = 2,246 single-headed households), we apply a decomposition technique that allows the effects of the independent variables to differ between men and women. Our results indicate that the gender disparity in risk tolerance isn't attributable to gender itself, but rather to gender differences in specific determinants of risk tolerance, most notably income uncertainty and net worth. Among our key findings: income uncertainty is associated with higher risk tolerance in men but lower risk tolerance in women. Net worth exerts a stronger positive effect on risk tolerance for men than for women.`}
+];
+
+// 正确顺序：6 → 2 → 7 → 1 → 4 → 3 → 5
+const ANSWER = [6, 2, 7, 1, 4, 3, 5];
+const N = ANSWER.length;
+
+/* =========================================================
+   2. 状态
+   ========================================================= */
+let slots = new Array(N).fill(null);   // 每个位置放的段落编号
+let locked = new Set();                // 已判定正确、锁定的位置
+let selSlot = null;                    // 当前选中的格子
+let hist = [];                         // 撤销栈（每步保存快照）
+let attempts = 0;
+let startTime = Date.now();
+let checking = false;
+const KEY = 'coverletter_order_v1';
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* =========================================================
+   3. 渲染
+   ========================================================= */
+function renderParas(){
+  const box = $('#paras');
+  box.innerHTML = '';
+  PARAS.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'pcard';
+    card.id = 'para-' + p.n;
+    card.innerHTML = '<div class="badge">' + p.n + '</div><div class="ptext">' + p.html + '</div>';
+    box.appendChild(card);
+  });
+}
+
+function renderSlots(){
+  const wrap = $('#slots');
+  wrap.innerHTML = '';
+  slots.forEach((v, i) => {
+    const d = document.createElement('div');
+    d.className = 'slot' + (v ? ' filled' : '') + (locked.has(i) ? ' ok' : '') + (selSlot === i ? ' sel' : '');
+    d.innerHTML = '<span class="v">' + (v ? v : '?') + '</span><span class="pos">' + (i + 1) + '</span>';
+    d.addEventListener('click', () => onSlot(i));
+    wrap.appendChild(d);
+  });
+}
+
+function renderPool(){
+  const pool = $('#pool');
+  const used = new Set(slots.filter(Boolean));
+  pool.innerHTML = '';
+  for(let n = 1; n <= N; n++){
+    if(used.has(n)){
+      const d = document.createElement('div');
+      d.className = 'pcell used';
+      d.textContent = n;
+      pool.appendChild(d);
+    } else {
+      const b = document.createElement('button');
+      b.className = 'pcell';
+      b.textContent = n;
+      b.addEventListener('click', () => onToken(n));
+      pool.appendChild(b);
+    }
+  }
+}
+
+function renderProgress(){
+  $('#pnum').textContent = locked.size + '/' + N;
+}
+
+function render(){
+  renderSlots();
+  renderPool();
+  renderProgress();
+  save();
+}
+
+/* =========================================================
+   4. 交互
+   ========================================================= */
+function snapshot(){
+  hist.push({slots: slots.slice(), locked: [...locked]});
+  if(hist.length > 40) hist.shift();
+}
+
+function onToken(n){
+  const i = slots.findIndex((v, idx) => !v && !locked.has(idx));
+  if(i === -1){ toast('格子已满，先取回一个'); return; }
+  snapshot();
+  slots[i] = n;
+  selSlot = null;
+  render();
+  maybeCheck();
+}
+
+function onSlot(i){
+  if(locked.has(i)){ toast('这一格已经判定正确 ✓'); return; }
+
+  if(selSlot === null){
+    if(slots[i]){ selSlot = i; renderSlots(); toast('已选中第 ' + (i + 1) + ' 格，再点另一格交换'); }
+    else { toast('先点下方编号放入'); }
+    return;
+  }
+
+  if(selSlot === i){            // 再点一次 → 取回
+    snapshot();
+    slots[i] = null;
+    selSlot = null;
+    render();
+    toast('已取回');
+    return;
+  }
+
+  // 交换
+  snapshot();
+  const tmp = slots[i];
+  slots[i] = slots[selSlot];
+  slots[selSlot] = tmp;
+  selSlot = null;
+  render();
+  maybeCheck();
+}
+
+$('#btnUndo').addEventListener('click', () => {
+  if(!hist.length){ toast('没有可撤销的步骤'); return; }
+  const s = hist.pop();
+  slots = s.slots;
+  locked = new Set(s.locked);
+  selSlot = null;
+  render();
+});
+
+$('#btnClear').addEventListener('click', () => {
+  snapshot();
+  slots = new Array(N).fill(null);
+  selSlot = null;
+  render();
+  toast('已清空，重新排序');
+});
+
+$('#btnReset').addEventListener('click', resetAll);
+
+/* =========================================================
+   5. 判定
+   ========================================================= */
+function maybeCheck(){
+  if(checking) return;
+  if(slots.some(v => !v)) return;
+  checking = true;
+  setTimeout(check, 460);
+}
+
+function check(){
+  attempts++;
+  const wrong = [];
+  slots.forEach((v, i) => { if(v !== ANSWER[i]) wrong.push(i); });
+
+  if(wrong.length === 0){
+    slots.forEach((v, i) => locked.add(i));
+    renderProgress();
+    checking = false;
+    setTimeout(celebrate, 480);
+    return;
+  }
+
+  // 标记错误
+  $$('.slot').forEach((el, i) => { if(wrong.includes(i)) el.classList.add('bad'); });
+  toast('第 ' + wrong.map(i => i + 1).join('、') + ' 格不对，已退回重排', 'warn');
+
+  setTimeout(() => {
+    // 正确的锁定，错误的退回
+    slots.forEach((v, i) => { if(v === ANSWER[i]) locked.add(i); });
+    wrong.forEach(i => { slots[i] = null; });
+    checking = false;
+    selSlot = null;
+    render();
+  }, 950);
+}
+
+/* =========================================================
+   6. 提示
+   ========================================================= */
+let toastTimer = null;
+function toast(msg, type){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'toast'; }, 1800);
+}
+
+/* =========================================================
+   7. 庆祝 + 撒花
+   ========================================================= */
+let confRaf = null, confParticles = [], confCtx = null, confW = 0, confH = 0;
+
+function initConfetti(){
+  const cv = $('#confetti');
+  confCtx = cv.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  confW = cv.clientWidth || window.innerWidth;
+  confH = cv.clientHeight || window.innerHeight;
+  cv.width = confW * dpr;
+  cv.height = confH * dpr;
+  confCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function spawnConfetti(n){
+  const colors = ['#0f766e','#2dd4bf','#f59e0b','#fb7185','#60a5fa','#a78bfa','#fbbf24'];
+  for(let i = 0; i < n; i++){
+    confParticles.push({
+      x: Math.random() * confW,
+      y: -20 - Math.random() * confH * 0.5,
+      vx: (Math.random() - 0.5) * 2.4,
+      vy: 1.5 + Math.random() * 3.2,
+      w: 5 + Math.random() * 7,
+      h: 8 + Math.random() * 10,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.28,
+      c: colors[(Math.random() * colors.length) | 0],
+      circle: Math.random() < 0.26,
+      sway: Math.random() * Math.PI * 2,
+      swaySpd: 0.012 + Math.random() * 0.022
+    });
+  }
+}
+
+function confLoop(){
+  if(!confCtx) return;
+  confCtx.clearRect(0, 0, confW, confH);
+  confParticles.forEach(p => {
+    p.sway += p.swaySpd;
+    p.x += p.vx + Math.sin(p.sway) * 0.9;
+    p.y += p.vy;
+    p.rot += p.vr;
+    confCtx.save();
+    confCtx.translate(p.x, p.y);
+    confCtx.rotate(p.rot);
+    confCtx.fillStyle = p.c;
+    if(p.circle){
+      confCtx.beginPath();
+      confCtx.arc(0, 0, p.w * 0.56, 0, Math.PI * 2);
+      confCtx.fill();
+    } else {
+      confCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    }
+    confCtx.restore();
+  });
+  confParticles = confParticles.filter(p => p.y < confH + 50);
+  if(confParticles.length < 110) spawnConfetti(3);
+  confRaf = requestAnimationFrame(confLoop);
+}
+
+function celebrate(){
+  const secs = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+  $('#celTime').textContent = secs + ' 秒';
+  $('#celTry').textContent = attempts;
+
+  const row = $('#celOrder');
+  row.innerHTML = '';
+  ANSWER.forEach(n => {
+    const s = document.createElement('span');
+    s.textContent = n;
+    row.appendChild(s);
+  });
+
+  $('#celebrate').classList.add('show');
+  initConfetti();
+  confParticles = [];
+  spawnConfetti(170);
+  cancelAnimationFrame(confRaf);
+  confLoop();
+}
+
+$('#btnAgain').addEventListener('click', () => {
+  $('#celebrate').classList.remove('show');
+  cancelAnimationFrame(confRaf);
+  confRaf = null;
+  confParticles = [];
+  if(confCtx) confCtx.clearRect(0, 0, confW, confH);
+  resetAll();
+});
+
+/* =========================================================
+   8. 存档
+   ========================================================= */
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify({
+      slots, locked: [...locked], attempts, startTime
+    }));
+  }catch(e){}
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return false;
+    const s = JSON.parse(raw);
+
+    let arr = Array.isArray(s.slots) ? s.slots.slice(0, N) : [];
+    arr = arr.map(v => (Number.isInteger(v) && v >= 1 && v <= N) ? v : null);
+    // 去重：同一编号只能出现一次
+    const seen = new Set();
+    arr = arr.map(v => {
+      if(v === null) return null;
+      if(seen.has(v)) return null;
+      seen.add(v);
+      return v;
+    });
+    while(arr.length < N) arr.push(null);
+
+    const lk = new Set((s.locked || []).filter(i => Number.isInteger(i) && i >= 0 && i < N));
+    // 锁定的位置必须确实放对了
+    [...lk].forEach(i => { if(arr[i] !== ANSWER[i]) lk.delete(i); });
+
+    slots = arr;
+    locked = lk;
+    attempts = s.attempts || 0;
+    startTime = s.startTime || Date.now();
+    return slots.some(Boolean) || locked.size > 0;
+  }catch(e){ return false; }
+}
+
+function resetAll(){
+  slots = new Array(N).fill(null);
+  locked = new Set();
+  selSlot = null;
+  hist = [];
+  attempts = 0;
+  checking = false;
+  startTime = Date.now();
+  render();
+  $('#scroll').scrollTo({top:0, behavior:'smooth'});
+  toast('已重置，重新开始 ✨', 'good');
+}
+
+/* =========================================================
+   9. 跳到排序区
+   ========================================================= */
+const jumpBtn = $('#btnJump');
+const scrollEl = $('#scroll');
+
+function updateJump(){
+  const box = $('#orderbox');
+  const r = box.getBoundingClientRect();
+  const visible = r.top < window.innerHeight - 80;
+  jumpBtn.classList.toggle('show', !visible && scrollEl.scrollTop > 150);
+}
+scrollEl.addEventListener('scroll', updateJump, {passive:true});
+window.addEventListener('resize', updateJump);
+
+jumpBtn.addEventListener('click', () => {
+  $('#orderbox').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+/* =========================================================
+   10. 启动
+   ========================================================= */
+(function init(){
+  renderParas();
+  const had = load();
+  if(!had) startTime = Date.now();
+  render();
+  updateJump();
+  if(locked.size === N) setTimeout(celebrate, 400);
+})();
+</script>
+</body>
+</html>

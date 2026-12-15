@@ -241,9 +241,9 @@ body{
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 8 9 6 9-6"/></svg>
         </span>
         <span class="game-card-body">
-          <span class="game-card-tag">句子排序 · 投稿信</span>
+          <span class="game-card-tag">段落排序 · 投稿信</span>
           <h4>Cover Letter 排序挑战</h4>
-          <p>把期刊投稿信的句子按正确顺序拼出来，熟悉投稿信的完整结构与套路。</p>
+          <p>读一封完整投稿信，把 7 个段落排到正确位置，理清投稿信从信头到收尾的组织顺序。</p>
         </span>
         <span class="game-card-go">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
@@ -353,61 +353,19 @@ body{
   <p class="home-footer">Academic Writing · 课堂互动游戏 · 纯前端，无需安装</p>
 </div>
 
-<!-- ===================== 视图二：Cover Letter 排序挑战 ===================== -->
-<div class="view" id="view-game">
-  <header class="topbar">
-    <div class="wrap">
-      <div class="row">
-        <a class="back-btn" href="#home" title="返回游戏列表" aria-label="返回游戏列表">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
-        </a>
-        <div class="logo">📩</div>
-        <div class="titles">
-          <h1>Cover Letter Builder</h1>
-          <p>期刊投稿信 · 句子排序挑战</p>
-        </div>
-        <div class="prog">
-          <span class="prog-num" id="cl-progNum">0/21</span>
-          <button class="restart" id="cl-btnRestart" title="重新开始">↻</button>
-        </div>
-      </div>
-      <div class="progbar"><i id="cl-progBar"></i></div>
+<!-- ===================== 视图二：Cover Letter 排序挑战（独立游戏文件，iframe 懒加载） ===================== -->
+<div class="view-frame" id="view-game">
+  <div class="frame-top">
+    <a class="back-btn" href="#home" title="返回游戏列表" aria-label="返回游戏列表">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+    </a>
+    <div class="frame-title">
+      <h1>Cover Letter 排序挑战</h1>
+      <p>期刊投稿信 · 段落排序</p>
     </div>
-  </header>
-
-  <main class="wrap">
-    <div class="intro">
-      <span class="tag">🎯 课堂任务</span><br>
-      把这封投稿信按<b>正确顺序</b>拼出来。<b>拖动</b>下方句子卡片到上方空位，
-      或<b>点击</b>卡片再点击空位放置；点击已放置的卡片可放回。<br>
-      <span class="muted">全部排对后会出现庆祝页面 🎉</span>
-    </div>
-
-    <div class="sec-label"><span class="dot"></span> 你的信件 · 按顺序放置</div>
-    <section class="letter" id="cl-letter"></section>
-
-    <div class="tray-title"><span class="dot"></span> 句子卡片（乱序）
-      <span class="tray-count" id="cl-trayCount">剩余 21 张</span></div>
-    <section class="tray" id="cl-trayCards"></section>
-
-    <p class="footer">Academic Writing · 课堂小游戏 · 拖动卡片完成投稿信排序</p>
-  </main>
-
-  <div class="toast" id="cl-toast"></div>
-
-  <div class="overlay" id="cl-overlay">
-    <canvas class="confetti" id="cl-confetti"></canvas>
-    <div class="success-card">
-      <div class="big-emoji">🎉</div>
-      <h1>Congratulations!</h1>
-      <p class="sub">你已正确拼出完整的 Cover Letter 🎓<br>共用了 <b id="cl-movesNum">0</b> 次放置<br><span class="best-line" id="cl-bestLine"></span></p>
-      <div class="letter-preview" id="cl-preview"></div>
-      <div class="actions">
-        <button class="btn btn-ghost" id="cl-btnView">📄 查看完整信件</button>
-        <button class="btn btn-primary" id="cl-btnAgain">🔄 再玩一次</button>
-        <button class="btn btn-plain" id="cl-btnClose">关闭</button>
-      </div>
-    </div>
+  </div>
+  <div class="frame-wrap">
+    <iframe data-src="games/cover-letter-order.html" title="Cover Letter 排序挑战" loading="eager"></iframe>
   </div>
 </div>
 
@@ -593,33 +551,10 @@ body{
 
 <script>
 /* ============================================================
-   三个游戏的句子数据（每个数组都按正确顺序排列）。
+   两个内嵌排序游戏的句子数据（每个数组都按正确顺序排列）。
    如需修改句子内容，直接编辑对应数组里的文字即可，游戏会自动适应。
+   Cover Letter 排序已改为独立文件 games/cover-letter-order.html（段落级）。
    ============================================================ */
-const SENTENCES_COVER = [
-  { text: `Patti Fisher, Ph.D.\nAssociate Professor, Department of Finance\nUniversity of Nice Weather\nUniversity Address\nemail@university.edu | (540) 231-XXXX` },
-  { text: `February 28, 2026` },
-  { text: `Dr. Elisa Foxes\nEditor in Chief, Journal of Economic Psychology` },
-  { text: `Dear Dr. Elisa Foxes,` },
-  { text: `We are pleased to submit our manuscript, "Gender Differences in Financial Risk Tolerance," for consideration for publication in the Journal of Economic Psychology.` },
-  { text: `This is an original research article that hasn't been published elsewhere and isn't currently under review at another journal.` },
-  { text: `Our study examines why women consistently report lower financial risk tolerance than men, a pattern that has significant consequences for retirement wealth accumulation and long-term portfolio allocation.` },
-  { text: `Using data from the nationally representative 2013 Survey of Consumer Finances (n = 2,246 single-headed households), we apply a decomposition technique that allows the effects of the independent variables to differ between men and women.` },
-  { text: `Our results indicate that the gender disparity in risk tolerance isn't attributable to gender itself, but rather to gender differences in specific determinants of risk tolerance, most notably income uncertainty and net worth. Among our key findings: income uncertainty is associated with higher risk tolerance in men but lower risk tolerance in women. Net worth exerts a stronger positive effect on risk tolerance for men than for women.` },
-  { text: `We believe this manuscript is well suited to the Journal of Economic Psychology for several reasons.` },
-  { text: `The journal's focus on the intersection of economic behavior and psychological processes aligns closely with our investigation of how individual characteristics moderate the relationship between gender and risk tolerance.` },
-  { text: `Our work builds directly on prior research published in your journal, including studies on financial risk perception and household investment behavior.` },
-  { text: `This study makes a distinct contribution to the existing literature by identifying the specific factors that account for observed gender differences, rather than simply confirming that a gap exists.` },
-  { text: `These findings have practical implications for financial fiduciaries operating under the U.S. Department of Labor's fiduciary rule, who are required to provide investment recommendations in the client's best interest and who, research shows, may systematically underestimate women's risk tolerance.` },
-  { text: `All procedures were conducted in accordance with applicable research ethics guidelines. Because this study uses publicly available, de-identified survey data from the Federal Reserve Board, no IRB review was required at our institutions.` },
-  { text: `The manuscript was co-authored by Patti Fisher (Virginia Tech) and Rui Yao (University of Missouri). Both authors meet the journal's criteria for authorship and have approved this submission.` },
-  { text: `Neither author has a financial conflict of interest to disclose. This research wasn't supported by external funding.` },
-  { text: `We have no suggested or excluded reviewers to note at this time. We would be happy to provide supplemental tables or replication code upon request.` },
-  { text: `Thank you for your time and consideration. We look forward to hearing from you.` },
-  { text: `Sincerely,` },
-  { text: `Patti Fisher, Ph.D. (Corresponding Author)\nAssociate Professor, X Department\nUniversity of Nice Weather | email@vt.edu\n\nRui Yao, Ph.D.\nAssociate Professor, X Department\nUniversity of Nice Weather` }
-];
-
 const SENTENCES_INTRO = [
   { text: `Students in higher education face a range of challenges, including managing their time effectively, balancing academic and personal responsibilities, and coping with academic demands and pressures to succeed (Beiter et al., 2015; Hill et al., 2018).` },
   { text: `Altogether, these often-competing challenges lead to high levels of stress and anxiety among many students (American College Health Association, 2024; Ramón-Arbués et al., 2020), leading to mental health problems, a poorer quality of life, lower academic performance, and potentially dropping out altogether (Eisenberg et al., 2009; Madigan & Curran, 2021; Ribeiro et al., 2018).` },
@@ -991,14 +926,13 @@ function createOrderGame(prefix, sentences, bestKey, viewLabel){
   return { init };
 }
 
-/* ---------- 创建三个游戏实例 ---------- */
-const gameCover = createOrderGame('cl', SENTENCES_COVER, 'clg-best-cover-letter', '信件');
+/* ---------- 创建两个内嵌游戏实例（Cover Letter 已改为独立文件） ---------- */
 const gameIntro = createOrderGame('intro', SENTENCES_INTRO, 'clg-best-introduction', '引言');
 const gameConcl = createOrderGame('con', SENTENCES_CONCL, 'clg-best-conclusion', '结论');
 
 /* ============================================================
    视图路由（单文件内 hash 路由）
-   #home 首页 / #game Cover Letter / #game-intro Introduction / #game-conclusion Conclusion
+   #home 首页 / #game Cover Letter 排序（iframe）/ #game-intro Introduction / #game-conclusion Conclusion
    #game-abstract Abstract 结构闯关 / #game-title Title Match 挑战 / #game-icebreaker 女巫的毒药 / #game-clmatch Cover Letter 结构匹配（iframe 懒加载）
    ============================================================ */
 const VIEWS = [
@@ -1026,7 +960,7 @@ function route(){
   VIEWS.forEach(v => {
     document.getElementById(v.id).classList.toggle('active', h === v.hash);
   });
-  if(h === '#game') gameCover.init();
+  if(h === '#game') lazyLoadFrame('view-game');
   else if(h === '#game-intro') gameIntro.init();
   else if(h === '#game-conclusion') gameConcl.init();
   else if(h === '#game-abstract') lazyLoadFrame('view-game-abstract');

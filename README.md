@@ -6,7 +6,8 @@
 
 | 路径 | 说明 |
 |---|---|
-| `index.html` | 网站主文件（首页游戏中心 + 三个排序游戏，页内 hash 路由切换） |
+| `index.html` | 网站主文件（首页游戏中心 + 两个内嵌排序游戏，页内 hash 路由切换） |
+| `games/cover-letter-order.html` | Cover Letter 排序挑战（段落级排序，独立游戏文件，由主文件 iframe 加载） |
 | `games/abstract-game.html` | Abstract 结构闯关（独立游戏文件，由主文件 iframe 加载） |
 | `games/title-game.html` | Title Match 挑战（独立游戏文件，由主文件 iframe 加载） |
 | `games/icebreaker-game.html` | Witch's Poison 女巫的毒药（破冰猜词，独立游戏文件） |
@@ -14,10 +15,10 @@
 
 - 首页：`#home`（默认）—— 游戏列表与课堂使用提示
 - 排序游戏（单文件内嵌）：
-  - `#game` —— Cover Letter 排序挑战（期刊投稿信句子排序，21 句）
   - `#game-intro` —— Introduction 排序挑战（论文引言，12 句）
   - `#game-conclusion` —— Conclusion 排序挑战（论文结论，10 句）
 - 复杂游戏（独立文件，iframe 懒加载）：
+  - `#game` —— Cover Letter 排序挑战（期刊投稿信段落排序，7 段；已由旧版 21 句排序升级为段落级版本，链接不变）
   - `#game-abstract` —— Abstract 结构闯关（迷宫 + 摘要结构分类，5 关）
   - `#game-title` —— Title Match 挑战（台阶 + 摘要选标题，5 关）
   - `#game-icebreaker` —— Witch's Poison 女巫的毒药（破冰猜词，5 轮）
@@ -51,15 +52,16 @@ python -m http.server 8777
 
 ## 修改游戏内容
 
-排序游戏的所有句子都在 `index.html` 的 `<script>` 中对应数组里（已按正确顺序排列）：
+内嵌排序游戏的句子在 `index.html` 的 `<script>` 中对应数组里（已按正确顺序排列）：
 
 | 游戏 | 数据数组 |
 |---|---|
-| Cover Letter | `SENTENCES_COVER` |
 | Introduction | `SENTENCES_INTRO` |
 | Conclusion | `SENTENCES_CONCL` |
 
 直接编辑文字即可，游戏会自动适应卡片数量、进度条与编号，无需改其他代码。
+
+Cover Letter 排序（`games/cover-letter-order.html`）的段落内容在 `PARAS` 数组（每段 `{n, html}`），正确顺序在 `ANSWER` 数组（元素为段落编号）。两者要一起改：调整段落顺序后，`ANSWER` 需同步更新为新的正确编号序列。
 
 Abstract / Title 两个复杂游戏的内容（5 篇论文的标题、摘要、句子块与干扰项）在各自游戏文件 `<script>` 的 `ROUNDS` 数组里，直接编辑即可。Witch's Poison 的主题与词汇表在 `icebreaker-game.html` 的 `TOPICS` 对象里（每主题 10 词，可增删）。Cover Letter 结构匹配的功能标签在 `cover-letter-match.html` 的 `FUNCS` 数组，信件正文在文件 `<body>` 里的 `.letter` 各段落中（每段一个 `.drop` 占位框 + 一个 `.para` 正文）。
 
